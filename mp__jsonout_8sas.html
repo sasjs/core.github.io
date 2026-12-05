@@ -132,7 +132,7 @@ $(function(){initNavTree('mp__jsonout_8sas.html','',''); });
 <p>Date value out of range </p>
 </blockquote>
 <p>If this happens, try running with ENGINE=DATASTEP.</p>
-<p>The DATASTEP engine is used to handle special SAS missing numerics, and can also convert entire datasets to formatted values. Output JSON is always in UTF-8.</p>
+<p>The DATASTEP engine is used to handle special SAS missing numerics, and can also convert entire datasets to formatted values. Output JSON is always in UTF-8. With ENGINE=DATASTEP, the intermediate character buffer is sized from the input column length and is capped at 32767 bytes. JSON quotes, backslashes and control characters expand when escaped. A value whose serialized form exceeds its buffer may be truncated, producing invalid JSON. Increasing the input column length can provide more buffer space, up to the SAS limit. Even with the maximum buffer, the serialized value including its two surrounding quotes cannot exceed 32767 bytes.</p>
 <p>Usage: </p><pre class="fragment">  filename tmp temp;
   data class; set sashelp.class;run;
 
