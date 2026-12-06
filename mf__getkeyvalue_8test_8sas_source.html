@@ -128,24 +128,63 @@ $(function(){initNavTree('mf__getkeyvalue_8test_8sas_source.html','',''); });
 <div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span>%mp_setkeyvalue(provnum,22,type=N)</div>
 <div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span>%mp_setkeyvalue(provchar,somevalue,type=C)</div>
 <div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>%mp_assertscope(SNAPSHOT)</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>%put scope check:%mf_getkeyvalue(provnum);</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>%mp_assertscope(COMPARE,</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  desc=Checking that mf_getkeyvalue does not leak scope,</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  outds=work.test_results</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>)</div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>%mp_assert(</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  iftrue=(%mf_getkeyvalue(provnum)=22),</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  desc=Checking that a numeric value is returned <span class="keywordflow">for</span> a numeric key,</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>  outds=work.test_results</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>)</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>%mp_assert(</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  iftrue=(%sysfunc(strip(%mf_getkeyvalue(provchar)))=somevalue),</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  desc=Checking that a character value is returned <span class="keywordflow">for</span> a character key,</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  outds=work.test_results</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>)</div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span><span class="comment">/* the same key holds a different value here, so a read that ignores libds</span></div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span><span class="comment">  returns the wrong one */</span></div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>%mp_setkeyvalue(provnum,99,type=N,libds=work.kv_other)</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span> </div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>%mp_setkeyvalue(handlekey,5,type=N,libds=work.kv_handles)</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span><span class="comment">/* caller variables that share a name with the macro&#39;s locals must survive the</span></div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">  call - a local that loses its declaration overwrites them instead */</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>%let ds=keep me;</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>%let dsid=keep me;</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>%let valc=keep me;</div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>%let valn=keep me;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>%let type=keep me;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>%let rc=keep me;</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span> </div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>%mp_assertscope(SNAPSHOT)</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>%put scope check:%mf_getkeyvalue(provnum);</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>%mp_assertscope(COMPARE,</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  desc=Checking that mf_getkeyvalue does not leak scope,</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  outds=work.test_results</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>)</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>%mp_assert(</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  iftrue=(%mf_getkeyvalue(provnum)=22),</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  desc=Checking that a numeric value is returned <span class="keywordflow">for</span> a numeric key,</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  outds=work.test_results</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>)</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>%mp_assert(</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  iftrue=(%sysfunc(strip(%mf_getkeyvalue(provchar)))=somevalue),</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  desc=Checking that a character value is returned <span class="keywordflow">for</span> a character key,</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  outds=work.test_results</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>)</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>%mp_assert(</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>  iftrue=(%mf_getkeyvalue(provnum,libds=work.kv_other)=99),</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>  desc=Checking that the value is read from the dataset named in libds,</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>  outds=work.test_results</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>)</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span><span class="comment">/* a key that is not there returns nothing, rather than a value the caller</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment">  could mistake for a stored one */</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>%mp_assert(</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  iftrue=(<span class="stringliteral">&quot;%mf_getkeyvalue(nosuchkey)&quot;</span>=<span class="stringliteral">&quot;&quot;</span>),</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>  desc=Checking that a missing key returns nothing,</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span>  outds=work.test_results</div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>)</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span> </div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span><span class="comment">/* a dataset that is still open cannot be renamed, so a rename that succeeds</span></div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">  shows the macro released the dataset it read */</span></div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>%put handle check:%mf_getkeyvalue(handlekey,libds=work.kv_handles);</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span> </div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>%mp_assert(</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>  iftrue=(%sysfunc(rename(work.kv_handles,kv_released,data))=0),</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>  desc=Checking that the dataset is released after the read,</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  outds=work.test_results</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>)</div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
