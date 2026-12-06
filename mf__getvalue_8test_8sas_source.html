@@ -256,6 +256,111 @@ $(function(){initNavTree('mf__getvalue_8test_8sas_source.html','',''); });
 <div class="line"><a id="l00141" name="l00141"></a><span class="lineno">  141</span>)</div>
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>%let syscc=0;</div>
 <div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>%symdel j / nowarn;</div>
+<div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span> </div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span><span class="comment">/* - Test 10 -</span></div>
+<div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span><span class="comment">  Get character value from default observation.</span></div>
+<div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span><span class="comment">  Value contains valid SAS macro code.</span></div>
+<div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span><span class="comment">  Ensure the value is returned verbatim and _not_ evaluated first.</span></div>
+<div class="line"><a id="l00149" name="l00149"></a><span class="lineno">  149</span><span class="comment">*/</span></div>
+<div class="line"><a id="l00150" name="l00150"></a><span class="lineno">  150</span>%macro mf_getvalue_probe();</div>
+<div class="line"><a id="l00151" name="l00151"></a><span class="lineno">  151</span>  %global mf_getvalue_expanded;</div>
+<div class="line"><a id="l00152" name="l00152"></a><span class="lineno">  152</span>  %let mf_getvalue_expanded=1;</div>
+<div class="line"><a id="l00153" name="l00153"></a><span class="lineno">  153</span>  EXPANDED</div>
+<div class="line"><a id="l00154" name="l00154"></a><span class="lineno">  154</span>%mend mf_getvalue_probe;</div>
+<div class="line"><a id="l00155" name="l00155"></a><span class="lineno">  155</span> </div>
+<div class="line"><a id="l00156" name="l00156"></a><span class="lineno">  156</span>%let mf_getvalue_expanded=0;</div>
+<div class="line"><a id="l00157" name="l00157"></a><span class="lineno">  157</span>data work.test_data2;</div>
+<div class="line"><a id="l00158" name="l00158"></a><span class="lineno">  158</span>  length val1 $200;</div>
+<div class="line"><a id="l00159" name="l00159"></a><span class="lineno">  159</span>  val1 = <span class="stringliteral">&#39;%mf_getvalue_probe()&#39;</span>;</div>
+<div class="line"><a id="l00160" name="l00160"></a><span class="lineno">  160</span>run;</div>
+<div class="line"><a id="l00161" name="l00161"></a><span class="lineno">  161</span> </div>
+<div class="line"><a id="l00162" name="l00162"></a><span class="lineno">  162</span>%mp_assertscope(SNAPSHOT)</div>
+<div class="line"><a id="l00163" name="l00163"></a><span class="lineno">  163</span>%let test_value=%mf_getvalue(work.test_data2,val1);</div>
+<div class="line"><a id="l00164" name="l00164"></a><span class="lineno">  164</span>%mp_assertscope(COMPARE,</div>
+<div class="line"><a id="l00165" name="l00165"></a><span class="lineno">  165</span>  desc=Quoted value does not leak macro variables,</div>
+<div class="line"><a id="l00166" name="l00166"></a><span class="lineno">  166</span>  ignorelist=test_value,</div>
+<div class="line"><a id="l00167" name="l00167"></a><span class="lineno">  167</span>  outds=work.test_results</div>
+<div class="line"><a id="l00168" name="l00168"></a><span class="lineno">  168</span>)</div>
+<div class="line"><a id="l00169" name="l00169"></a><span class="lineno">  169</span>%let mf_getvalue_length=%length(%superq(test_value));</div>
+<div class="line"><a id="l00170" name="l00170"></a><span class="lineno">  170</span>data _null_;</div>
+<div class="line"><a id="l00171" name="l00171"></a><span class="lineno">  171</span>  length actual $32767;</div>
+<div class="line"><a id="l00172" name="l00172"></a><span class="lineno">  172</span>  actual=symget(<span class="stringliteral">&#39;test_value&#39;</span>);</div>
+<div class="line"><a id="l00173" name="l00173"></a><span class="lineno">  173</span>  call symputx(<span class="stringliteral">&#39;mf_getvalue_matches&#39;</span>,</div>
+<div class="line"><a id="l00174" name="l00174"></a><span class="lineno">  174</span>    actual=<span class="stringliteral">&#39;%mf_getvalue_probe()&#39;</span> and lengthn(actual)=20,<span class="charliteral">&#39;g&#39;</span>);</div>
+<div class="line"><a id="l00175" name="l00175"></a><span class="lineno">  175</span>run;</div>
+<div class="line"><a id="l00176" name="l00176"></a><span class="lineno">  176</span>%mp_assert(</div>
+<div class="line"><a id="l00177" name="l00177"></a><span class="lineno">  177</span>  iftrue=(&amp;mf_getvalue_matches=1 and &amp;mf_getvalue_expanded=0</div>
+<div class="line"><a id="l00178" name="l00178"></a><span class="lineno">  178</span>    and &amp;mf_getvalue_length=20),</div>
+<div class="line"><a id="l00179" name="l00179"></a><span class="lineno">  179</span>  desc=Returned macro syntax remains literal and is not executed,</div>
+<div class="line"><a id="l00180" name="l00180"></a><span class="lineno">  180</span>  outds=work.test_results</div>
+<div class="line"><a id="l00181" name="l00181"></a><span class="lineno">  181</span>)</div>
+<div class="line"><a id="l00182" name="l00182"></a><span class="lineno">  182</span>%symdel mf_getvalue_expanded mf_getvalue_matches mf_getvalue_length / nowarn;</div>
+<div class="line"><a id="l00183" name="l00183"></a><span class="lineno">  183</span> </div>
+<div class="line"><a id="l00184" name="l00184"></a><span class="lineno">  184</span><span class="comment">/* Character padding and macro-special characters remain data. */</span></div>
+<div class="line"><a id="l00185" name="l00185"></a><span class="lineno">  185</span>data work.getvalue_cases;</div>
+<div class="line"><a id="l00186" name="l00186"></a><span class="lineno">  186</span>  length <span class="keywordtype">id</span> 8 val $200;</div>
+<div class="line"><a id="l00187" name="l00187"></a><span class="lineno">  187</span>  <span class="keywordtype">id</span>=1; val=<span class="stringliteral">&#39;  leading&#39;</span>; output;</div>
+<div class="line"><a id="l00188" name="l00188"></a><span class="lineno">  188</span>  <span class="keywordtype">id</span>=2; val=<span class="stringliteral">&#39;plain&#39;</span>; output;</div>
+<div class="line"><a id="l00189" name="l00189"></a><span class="lineno">  189</span>  <span class="keywordtype">id</span>=3; val=<span class="stringliteral">&#39;&amp;not_a_defined_variable&#39;</span>; output;</div>
+<div class="line"><a id="l00190" name="l00190"></a><span class="lineno">  190</span>  <span class="keywordtype">id</span>=4; val=<span class="stringliteral">&quot;O&#39;Brien, (test)&quot;</span>; output;</div>
+<div class="line"><a id="l00191" name="l00191"></a><span class="lineno">  191</span>  <span class="keywordtype">id</span>=5; val=<span class="charliteral">&#39; &#39;</span>; output;</div>
+<div class="line"><a id="l00192" name="l00192"></a><span class="lineno">  192</span>run;</div>
+<div class="line"><a id="l00193" name="l00193"></a><span class="lineno">  193</span>%macro getvalue_cases();</div>
+<div class="line"><a id="l00194" name="l00194"></a><span class="lineno">  194</span>  %local i actual_len ok;</div>
+<div class="line"><a id="l00195" name="l00195"></a><span class="lineno">  195</span>  %<span class="keywordflow">do</span> i=1 %to 5;</div>
+<div class="line"><a id="l00196" name="l00196"></a><span class="lineno">  196</span>    %let test_value=%mf_getvalue(work.getvalue_cases,val,fetchobs=&amp;i);</div>
+<div class="line"><a id="l00197" name="l00197"></a><span class="lineno">  197</span>    %let actual_len=%length(%superq(test_value));</div>
+<div class="line"><a id="l00198" name="l00198"></a><span class="lineno">  198</span>    data _null_;</div>
+<div class="line"><a id="l00199" name="l00199"></a><span class="lineno">  199</span>      <span class="keyword">set</span> work.getvalue_cases(firstobs=&amp;i obs=&amp;i);</div>
+<div class="line"><a id="l00200" name="l00200"></a><span class="lineno">  200</span>      length actual $32767;</div>
+<div class="line"><a id="l00201" name="l00201"></a><span class="lineno">  201</span>      actual=symget(<span class="stringliteral">&#39;test_value&#39;</span>);</div>
+<div class="line"><a id="l00202" name="l00202"></a><span class="lineno">  202</span>      call symputx(<span class="stringliteral">&#39;ok&#39;</span>,actual=trim(val) and</div>
+<div class="line"><a id="l00203" name="l00203"></a><span class="lineno">  203</span>        input(symget(<span class="stringliteral">&#39;actual_len&#39;</span>),best32.)=lengthn(val),<span class="charliteral">&#39;l&#39;</span>);</div>
+<div class="line"><a id="l00204" name="l00204"></a><span class="lineno">  204</span>    run;</div>
+<div class="line"><a id="l00205" name="l00205"></a><span class="lineno">  205</span>    %mp_assert(iftrue=(&amp;ok=1),desc=Character value <span class="keywordflow">case</span> &amp;i,</div>
+<div class="line"><a id="l00206" name="l00206"></a><span class="lineno">  206</span>      outds=work.test_results)</div>
+<div class="line"><a id="l00207" name="l00207"></a><span class="lineno">  207</span>  %end;</div>
+<div class="line"><a id="l00208" name="l00208"></a><span class="lineno">  208</span>%mend getvalue_cases;</div>
+<div class="line"><a id="l00209" name="l00209"></a><span class="lineno">  209</span>%getvalue_cases()</div>
+<div class="line"><a id="l00210" name="l00210"></a><span class="lineno">  210</span> </div>
+<div class="line"><a id="l00211" name="l00211"></a><span class="lineno">  211</span>data work.getvalue_numeric;</div>
+<div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>  val=-12;</div>
+<div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>run;</div>
+<div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>%let test_value=%mf_getvalue(work.getvalue_numeric,val);</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>%let getvalue_numeric_eval=%eval(&amp;test_value+1);</div>
+<div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>%mp_assert(iftrue=(&amp;getvalue_numeric_eval=-11),</div>
+<div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>  desc=Negative numeric result works in macro expressions,</div>
+<div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span>  outds=work.test_results</div>
+<div class="line"><a id="l00219" name="l00219"></a><span class="lineno">  219</span>)</div>
+<div class="line"><a id="l00220" name="l00220"></a><span class="lineno">  220</span>%symdel getvalue_numeric_eval / nowarn;</div>
+<div class="line"><a id="l00221" name="l00221"></a><span class="lineno">  221</span> </div>
+<div class="line"><a id="l00222" name="l00222"></a><span class="lineno">  222</span><span class="comment">/* Trusted syntax may be explicitly unquoted for macro or SAS code. */</span></div>
+<div class="line"><a id="l00223" name="l00223"></a><span class="lineno">  223</span>data work.getvalue_syntax;</div>
+<div class="line"><a id="l00224" name="l00224"></a><span class="lineno">  224</span>  length expr literal $40;</div>
+<div class="line"><a id="l00225" name="l00225"></a><span class="lineno">  225</span>  expr=&#39;3+2&#39;;</div>
+<div class="line"><a id="l00226" name="l00226"></a><span class="lineno">  226</span>  literal=<span class="stringliteral">&quot;&#39;hello world&#39;&quot;</span>;</div>
+<div class="line"><a id="l00227" name="l00227"></a><span class="lineno">  227</span>run;</div>
+<div class="line"><a id="l00228" name="l00228"></a><span class="lineno">  228</span>%let getvalue_expr=%mf_getvalue(work.getvalue_syntax,expr);</div>
+<div class="line"><a id="l00229" name="l00229"></a><span class="lineno">  229</span>%let getvalue_eval=%eval(%unquote(&amp;getvalue_expr));</div>
+<div class="line"><a id="l00230" name="l00230"></a><span class="lineno">  230</span>%mp_assert(iftrue=(&amp;getvalue_eval=5),</div>
+<div class="line"><a id="l00231" name="l00231"></a><span class="lineno">  231</span>  desc=Unquoted character result works in macro expressions,</div>
+<div class="line"><a id="l00232" name="l00232"></a><span class="lineno">  232</span>  outds=work.test_results</div>
+<div class="line"><a id="l00233" name="l00233"></a><span class="lineno">  233</span>)</div>
+<div class="line"><a id="l00234" name="l00234"></a><span class="lineno">  234</span>%let getvalue_literal=%mf_getvalue(work.getvalue_syntax,literal);</div>
+<div class="line"><a id="l00235" name="l00235"></a><span class="lineno">  235</span>data work.getvalue_generated;</div>
+<div class="line"><a id="l00236" name="l00236"></a><span class="lineno">  236</span>  length val $11;</div>
+<div class="line"><a id="l00237" name="l00237"></a><span class="lineno">  237</span>  val=%unquote(&amp;getvalue_literal);</div>
+<div class="line"><a id="l00238" name="l00238"></a><span class="lineno">  238</span>run;</div>
+<div class="line"><a id="l00239" name="l00239"></a><span class="lineno">  239</span>data _null_;</div>
+<div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span>  set work.getvalue_generated;</div>
+<div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>  call symputx(&#39;getvalue_literal_ok&#39;,val=&#39;hello world<span class="charliteral">&#39;,&#39;</span>g&#39;);</div>
+<div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>run;</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>%mp_assert(iftrue=(&amp;getvalue_literal_ok=1),</div>
+<div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>  desc=Unquoted character result works in generated SAS code,</div>
+<div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>  outds=work.test_results</div>
+<div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>)</div>
+<div class="line"><a id="l00247" name="l00247"></a><span class="lineno">  247</span>%symdel getvalue_expr getvalue_eval getvalue_literal</div>
+<div class="line"><a id="l00248" name="l00248"></a><span class="lineno">  248</span>  getvalue_literal_ok / nowarn;</div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

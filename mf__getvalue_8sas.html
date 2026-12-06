@@ -114,7 +114,7 @@ $(function(){initNavTree('mf__getvalue_8sas.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Retrieves a value from a dataset. Returned value is fetched from the 'fetchobs=' record (row 1 by default), after applying the optional filter. Returns a vartype-specific missing value if no row is returned.  
+<p>Retrieves a value from a dataset. Returned value is fetched from the 'fetchobs=' record (row 1 by default), after applying the optional filter. Returns a vartype-specific missing value if no row is returned. Character results are macro-quoted to prevent macro triggers from being executed. Use unquote when trusted returned text must be interpreted as SAS or macro syntax.  
 <a href="#details">More...</a></p>
 
 <p><a href="mf__getvalue_8sas_source.html">Go to the source code of this file.</a></p>
