@@ -114,12 +114,12 @@ $(function(){initNavTree('mf__isint_8sas.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Returns 1 if the variable contains only digits 0-9, else 0.  
+<p>Returns 1 for digits 0-9 with an optional leading minus, else 0.  
 <a href="#details">More...</a></p>
 
 <p><a href="mf__isint_8sas_source.html">Go to the source code of this file.</a></p>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Note that numerics containing any punctuation (including decimals or exponents) will be flagged zero.</p>
+<div class="textblock"><p>At least one digit is required. An empty argument or a minus sign alone returns 0. Decimals, exponents and other punctuation return 0. Normal SAS macro argument whitespace handling applies.</p>
 <p>If you'd like support for this, then do raise an issue (or even better, a pull request!)</p>
 <p>Usage: </p><pre class="fragment">%put %mf_isint(1) returns 1;
 %put %mf_isint(1.1) returns 0;

@@ -168,11 +168,48 @@ $(function(){initNavTree('mf__getvartype_8test_8sas_source.html','',''); });
 <div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>)</div>
 <div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span> </div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>%mp_assert(</div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  iftrue=(%length(%mf_getvartype(work.no_such_dataset,charvar))=0),</div>
-<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  desc=Checking a dataset that cannot be opened returns nothing,</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>  iftrue=(<span class="stringliteral">&quot;%mf_getvartype(work.vartype_test,nosuchvar)&quot;</span>=<span class="stringliteral">&quot; &quot;</span>),</div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>  desc=Checking the missing variable result is a blank character,</div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  outds=work.test_results</div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>)</div>
-<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>%let syscc=0;</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span> </div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span><span class="comment">/* Renaming requires all handles opened by the missing-column calls to close. */</span></div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>%let rename_rc=%sysfunc(rename(work.vartype_test,vartype_released,data));</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>%mp_assert(</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  iftrue=(&amp;rename_rc=0 and %sysfunc(exist(work.vartype_released))=1</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    and %sysfunc(exist(work.vartype_test))=0),</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  desc=Checking the missing variable call releases the dataset,</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>  outds=work.test_results</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>)</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span> </div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>data work.vartype_handle;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span>  x=1;</div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>run;</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>%mp_assert(</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  iftrue=(%mf_getvartype(work.vartype_handle,x)=N),</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  desc=Checking the handle fixture was opened successfully,</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>  outds=work.test_results</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>)</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>%let rename_rc=%sysfunc(rename(work.vartype_handle,vartype_closed,data));</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>%mp_assert(</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  iftrue=(&amp;rename_rc=0 and %sysfunc(exist(work.vartype_closed))=1</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>    and %sysfunc(exist(work.vartype_handle))=0),</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>  desc=Checking the existing variable call releases the dataset,</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  outds=work.test_results</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>)</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span> </div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>%mp_assert(</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>  iftrue=(&amp;syscc=0),</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  desc=Checking for errors before the unavailable dataset test,</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  outds=work.test_results</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>)</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span> </div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span>%mp_assert(</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>  iftrue=(%length(%mf_getvartype(work.no_such_dataset,charvar))=0),</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  desc=Checking a dataset that cannot be opened returns nothing,</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  outds=work.test_results</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>)</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>%let syscc=0;</div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->

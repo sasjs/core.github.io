@@ -120,48 +120,108 @@ $(function(){initNavTree('mp__prevobs_8test_8sas_source.html','',''); });
 <div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="comment">  &lt;h4&gt; SAS Macros &lt;/h4&gt;</span></div>
 <div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span><span class="comment">  @li mp_prevobs.sas</span></div>
 <div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">  @li mp_assert.sas</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment"></span> </div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment">  @details mp_prevobs emits statements into a data step, so it is exercised</span></div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">  inside one and the result is checked after the step.  FETCH -1 reinstates the</span></div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">  observation one row before the current one.</span></div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment"></span> </div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment">**/</span></div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span> </div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span>data work.prevobs_src;</div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>  <span class="keywordflow">do</span> <span class="keywordtype">id</span>=1 to 5;</div>
-<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>    lbl=byte(96+<span class="keywordtype">id</span>);</div>
-<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    output;</div>
-<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>  end;</div>
-<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>run;</div>
-<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>data work.prevobs_out;</div>
-<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span>  <span class="keyword">set</span> work.prevobs_src;</div>
-<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  %mp_prevobs(INIT,history=2)</div>
-<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  if _n_=4 then do;</div>
-<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span>    %mp_prevobs(FETCH,-1)</div>
-<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>    restored=lbl;</div>
-<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>    restored_id=<span class="keywordtype">id</span>;</div>
-<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>    output;</div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  end;</div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>run;</div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span> </div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>proc sql noprint;</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>  select count(*) into: n_rows from work.prevobs_out;</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  select restored into: restored from work.prevobs_out(obs=1);</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  select restored_id into: restored_id from work.prevobs_out(obs=1);</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>quit;</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>%mp_assert(</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  iftrue=(&amp;n_rows=1),</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  desc=Checking that the fetch of the previous observation succeeded,</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  outds=work.test_results</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>)</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>%mp_assert(</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  iftrue=(%sysfunc(strip(&amp;restored))=c and &amp;restored_id=3),</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  desc=Checking that the observation one row back is reinstated,</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>  outds=work.test_results</div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>)</div>
+<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="comment">  @li mp_assertscope.sas</span></div>
+<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="comment"></span> </div>
+<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="comment">  @details mp_prevobs emits statements into a data step, so it is exercised</span></div>
+<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="comment">  inside one and the result is checked after the step.  FETCH -1 reinstates the</span></div>
+<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="comment">  observation one row before the current one.</span></div>
+<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="comment"></span> </div>
+<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="comment">**/</span></div>
+<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
+<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>data work.prevobs_src;</div>
+<div class="line"><a id="l00017" name="l00017"></a><span class="lineno">   17</span>  <span class="keywordflow">do</span> <span class="keywordtype">id</span>=1 to 5;</div>
+<div class="line"><a id="l00018" name="l00018"></a><span class="lineno">   18</span>    lbl=byte(96+<span class="keywordtype">id</span>);</div>
+<div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>    output;</div>
+<div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>  end;</div>
+<div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span>run;</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span> </div>
+<div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span><span class="comment">/* mp_assertscope uses this SASjs variable when comparing the snapshots. */</span></div>
+<div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>%let sasjs_prefix=;</div>
+<div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>%mp_assertscope(SNAPSHOT)</div>
+<div class="line"><a id="l00026" name="l00026"></a><span class="lineno">   26</span> </div>
+<div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>data work.prevobs_out;</div>
+<div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span>  <span class="keyword">set</span> work.prevobs_src;</div>
+<div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  %mp_prevobs(INIT,history=2)</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  if _n_=4 then do;</div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>    %mp_prevobs(FETCH,-1)</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    restored=lbl;</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    restored_id=<span class="keywordtype">id</span>;</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    output;</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>  end;</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>run;</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">/* At row 4 retain rows 2 through 4, but not row 1.  Fetching the oldest</span></div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">  retained row and then the evicted row checks both sides of the boundary. */</span></div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>data work.prevobs_boundary;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  length probe $ 8;</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  set work.prevobs_src;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  %mp_prevobs(INIT,history=2,prefix=boundary)</div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  if _n_=4 then do;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>    %mp_prevobs(FETCH,-2,prefix=boundary)</div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>    probe=&#39;oldest&#39;;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>    output;</div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>    %mp_prevobs(FETCH,0,prefix=boundary)</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>    probe=&#39;current&#39;;</div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>    output;</div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>    %mp_prevobs(FETCH,-3,prefix=boundary)</div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span>    probe=&#39;evicted&#39;;</div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span>    output;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>  end;</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span>run;</div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span> </div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>%mp_assertscope(COMPARE,</div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>  desc=mp_prevobs does not leak macro scope,</div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span>  outds=work.prevobs_scope</div>
+<div class="line"><a id="l00060" name="l00060"></a><span class="lineno">   60</span>)</div>
+<div class="line"><a id="l00061" name="l00061"></a><span class="lineno">   61</span> </div>
+<div class="line"><a id="l00062" name="l00062"></a><span class="lineno">   62</span>proc sql noprint;</div>
+<div class="line"><a id="l00063" name="l00063"></a><span class="lineno">   63</span>  select test_result into: scope_result trimmed from work.prevobs_scope;</div>
+<div class="line"><a id="l00064" name="l00064"></a><span class="lineno">   64</span>  select count(*) into: oldest_ok trimmed from work.prevobs_boundary</div>
+<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span>    where probe=&#39;oldest&#39; and <span class="keywordtype">id</span>=2 and lbl=<span class="charliteral">&#39;b&#39;</span> and boundary_rc=0;</div>
+<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span>  select count(*) into: current_ok trimmed from work.prevobs_boundary</div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span>    where probe=&#39;current&#39; and <span class="keywordtype">id</span>=4 and lbl=<span class="charliteral">&#39;d&#39;</span> and boundary_rc=0;</div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span>  select count(*) into: evicted_ok trimmed from work.prevobs_boundary</div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span>    where probe=&#39;evicted&#39; and boundary_rc ne 0;</div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span>quit;</div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span> </div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span>%mp_assert(</div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span>  iftrue=(&amp;scope_result=PASS),</div>
+<div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span>  desc=mp_prevobs does not leak macro scope,</div>
+<div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span>  outds=work.test_results</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span>)</div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span>%mp_assert(</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>  iftrue=(&amp;oldest_ok=1),</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>  desc=Oldest retained observation is restored at the history boundary,</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>  outds=work.test_results</div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span>)</div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span>%mp_assert(</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>  iftrue=(&amp;current_ok=1),</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>  desc=Current observation can be restored after fetching history,</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>  outds=work.test_results</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span>)</div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span>%mp_assert(</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span>  iftrue=(&amp;evicted_ok=1),</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>  desc=Observation beyond history is no longer retained,</div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>  outds=work.test_results</div>
+<div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>)</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>proc sql noprint;</div>
+<div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>  select count(*) into: n_rows from work.prevobs_out;</div>
+<div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>  select restored into: restored from work.prevobs_out(obs=1);</div>
+<div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>  select restored_id into: restored_id from work.prevobs_out(obs=1);</div>
+<div class="line"><a id="l00097" name="l00097"></a><span class="lineno">   97</span>quit;</div>
+<div class="line"><a id="l00098" name="l00098"></a><span class="lineno">   98</span> </div>
+<div class="line"><a id="l00099" name="l00099"></a><span class="lineno">   99</span>%mp_assert(</div>
+<div class="line"><a id="l00100" name="l00100"></a><span class="lineno">  100</span>  iftrue=(&amp;n_rows=1),</div>
+<div class="line"><a id="l00101" name="l00101"></a><span class="lineno">  101</span>  desc=Checking that the fetch of the previous observation succeeded,</div>
+<div class="line"><a id="l00102" name="l00102"></a><span class="lineno">  102</span>  outds=work.test_results</div>
+<div class="line"><a id="l00103" name="l00103"></a><span class="lineno">  103</span>)</div>
+<div class="line"><a id="l00104" name="l00104"></a><span class="lineno">  104</span> </div>
+<div class="line"><a id="l00105" name="l00105"></a><span class="lineno">  105</span>%mp_assert(</div>
+<div class="line"><a id="l00106" name="l00106"></a><span class="lineno">  106</span>  iftrue=(%sysfunc(strip(&amp;restored))=c and &amp;restored_id=3),</div>
+<div class="line"><a id="l00107" name="l00107"></a><span class="lineno">  107</span>  desc=Checking that the observation one row back is reinstated,</div>
+<div class="line"><a id="l00108" name="l00108"></a><span class="lineno">  108</span>  outds=work.test_results</div>
+<div class="line"><a id="l00109" name="l00109"></a><span class="lineno">  109</span>)</div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
